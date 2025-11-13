@@ -1,0 +1,81 @@
+<div id="radio-wrap" style="max-width:720px;margin:40px auto;padding:28px;border:2px solid gold;background:#000;text-align:center;font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Inter,Arial;">
+  <div style="color:gold;letter-spacing:.08em;font-weight:700;font-size:18px;">RΞYGION FM</div>
+  <div style="color:#c8c8c8;font-size:13px;margin-top:2px;">Underground Continuous Stream</div>
+
+  <div id="np" style="color:#fff;margin:18px 0 10px;font-size:14px;opacity:.9;">Now Playing: —</div>
+
+  <button id="playBtn"
+          style="cursor:pointer;border:1px solid gold;background:transparent;color:gold;padding:12px 22px;font-weight:700;letter-spacing:.06em;">
+    ▶️ PLAY
+  </button>
+
+  <audio id="player" preload="auto" style="width:100%;max-width:640px;margin-top:14px;display:none;"></audio>
+
+  <!-- Membership button (replace with your real URL) -->
+  <div style="margin-top:18px">
+    <a href="https://gumroad.com/l/YOUR_PRODUCT" target="_blank"
+       style="text-decoration:none;border:1px solid #444;background:#111;color:#f5f5f5;padding:10px 16px;font-size:13px;">
+      Join $30/month — Members Area
+    </a>
+  </div>
+
+  <div style="margin-top:14px;color:#8a8a8a;font-size:12px;opacity:.8;">
+    Autoplay is restricted by browsers — press PLAY once and the radio will keep running.
+  </div>
+</div>
+
+<script>
+/* ===== Tracks (URLs + optional titles) ===== */
+const tracks = [
+  { url: "https://files.catbox.moe/lqiv2o.mp3", title: "Track 1" },
+  { url: "https://files.catbox.moe/shfqs1.mp3", title: "Track 2" },
+  { url: "https://files.catbox.moe/t73o9d.mp3", title: "Track 3" },
+  { url: "https://files.catbox.moe/embihk.mp3", title: "Track 4" },
+  { url: "https://files.catbox.moe/iklj3h.mp3", title: "Track 5" },
+  { url: "https://files.catbox.moe/fg9e06.wav", title: "Track 6" },
+  { url: "https://files.catbox.moe/z4mqd7.wav", title: "Track 7" },
+];
+
+/* ===== Settings ===== */
+const shuffleOnStart = true;   // shuffle order on first play
+
+/* ===== Player logic ===== */
+const audio = document.getElementById('player');
+const playBtn = document.getElementById('playBtn');
+const np = document.getElementById('np');
+
+let order = tracks.map((_, i) => i);
+if (shuffleOnStart) order.sort(() => Math.random() - 0.5);
+let idx = 0;
+
+function setNowPlaying(i){
+  const t = tracks[ order[i] ];
+  const name = t.title || (t.url.split('/').pop() || "Untitled");
+  np.textContent = "Now Playing: " + name;
+}
+
+function playIndex(i){
+  if (!tracks.length) return;
+  idx = i % order.length;
+  const t = tracks[ order[idx] ];
+  audio.src = t.url;
+  setNowPlaying(idx);
+  audio.play().catch(() => { /* waiting for user gesture if blocked */ });
+}
+
+function nextTrack(){
+  idx = (idx + 1) % order.length;
+  playIndex(idx);
+}
+
+playBtn.addEventListener('click', () => {
+  if (!tracks.length) { alert("Add tracks to the array."); return; }
+  playBtn.style.display = 'none';
+  audio.style.display = 'block';
+  audio.volume = 1;
+  playIndex(0);
+});
+
+audio.addEventListener('ended', nextTrack);
+audio.addEventListener('error', nextTrack);
+</script>
